@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MapPin, Calendar, ArrowRight, Trophy, Users, Calculator, History } from 'lucide-react';
+import { MapPin, Calendar, ArrowRight, Trophy, Users, Calculator, History, ClipboardList } from 'lucide-react';
 import { useEvent } from '@/context/EventContext';
 import { getEventStandings, getLeaderTeam, calculateMatchResult, getRoundStandings } from '@/lib/scoring';
 import { FORMAT_LABELS, TEAM_CONFIG } from '@/lib/types';
@@ -174,6 +174,13 @@ export default function Home() {
           >
             <History className="w-6 h-6 mx-auto mb-1 text-navy" />
             2026 Recap
+          </Link>
+          <Link
+            to="/signup"
+            className="bg-green text-white rounded-xl p-4 text-center font-semibold text-sm shadow-md hover:bg-green-light transition-colors"
+          >
+            <ClipboardList className="w-6 h-6 mx-auto mb-1" />
+            Sign Up
           </Link>
         </div>
       </section>

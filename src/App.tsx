@@ -13,6 +13,7 @@ import Scorecards from '@/pages/Scorecards';
 import PlayerStats from '@/pages/PlayerStats';
 import Projections from '@/pages/Projections';
 import Recap2026 from '@/pages/Recap2026';
+import SignUp from '@/pages/SignUp';
 
 function IdentityResolver({ children }: { children: React.ReactNode }) {
   const { players, loading } = useEvent();
@@ -53,21 +54,23 @@ export default function App() {
     <BrowserRouter>
       <UserProvider>
         <EventProvider>
-          <IdentityResolver>
-            <Routes>
-              <Route element={<Layout />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/leaderboard" element={<Leaderboard />} />
-                <Route path="/scoring" element={<Scoring />} />
-                <Route path="/chat" element={<Chat />} />
-                <Route path="/admin" element={<AdminGuard><Admin /></AdminGuard>} />
-                <Route path="/scorecards" element={<AdminGuard><Scorecards /></AdminGuard>} />
-                <Route path="/stats" element={<PlayerStats />} />
-                <Route path="/projections" element={<Projections />} />
-                <Route path="/recap/2026" element={<Recap2026 />} />
-              </Route>
-            </Routes>
-          </IdentityResolver>
+          <Routes>
+            {/* Public — no login required */}
+            <Route path="/signup" element={<SignUp />} />
+
+            {/* Authenticated routes */}
+            <Route element={<IdentityResolver><Layout /></IdentityResolver>}>
+              <Route path="/" element={<Home />} />
+              <Route path="/leaderboard" element={<Leaderboard />} />
+              <Route path="/scoring" element={<Scoring />} />
+              <Route path="/chat" element={<Chat />} />
+              <Route path="/admin" element={<AdminGuard><Admin /></AdminGuard>} />
+              <Route path="/scorecards" element={<AdminGuard><Scorecards /></AdminGuard>} />
+              <Route path="/stats" element={<PlayerStats />} />
+              <Route path="/projections" element={<Projections />} />
+              <Route path="/recap/2026" element={<Recap2026 />} />
+            </Route>
+          </Routes>
         </EventProvider>
       </UserProvider>
     </BrowserRouter>

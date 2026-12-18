@@ -40,6 +40,18 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Registrations — anyone can sign up; read for admin viewing
+    match /registrations/{regId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'phone', 'shirtSize', 'eventId', 'timestamp'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.email is string
+                    && request.resource.data.phone is string
+                    && request.resource.data.shirtSize is string;
+      allow update, delete: if false;
+    }
+
     // Deny everything else
     match /{document=**} {
       allow read, write: if false;

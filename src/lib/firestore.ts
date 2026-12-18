@@ -204,6 +204,54 @@ export async function sendChatMessage(
   });
 }
 
+// ── Registrations ───────────────────────────────────────────────────
+
+export interface Registration {
+  id: string;
+  eventId: string;
+  name: string;
+  email: string;
+  phone: string;
+  shirtSize: string;
+  timestamp: number;
+}
+
+export async function addRegistration(
+  data: Omit<Registration, 'id' | 'timestamp'>,
+): Promise<string> {
+  if (!db) throw new Error('Firebase not configured');
+  const ref = await addDoc(collection(db, 'registrations'), {
+    ...data,
+    timestamp: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export function subscribeToRegistrations(
+  eventId: string,
+  onUpdate: (registrations: Registration[]) => void,
+): Unsubscribe {
+  if (!db) return () => {};
+  const q = query(collection(db, 'registrations'), orderBy('timestamp', 'desc'));
+  return onSnapshot(q, snap => {
+    const regs: Registration[] = [];
+    snap.forEach(d => {
+      const data = d.data();
+      if (data.eventId !== eventId) return;
+      regs.push({
+        id: d.id,
+        eventId: data.eventId,
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        shirtSize: data.shirtSize,
+        timestamp: data.timestamp?.toMillis?.() ?? data.timestamp ?? Date.now(),
+      });
+    });
+    onUpdate(regs);
+  });
+}
+
 // ── Seed: write demo data to Firestore ───────────────────────────────
 
 export async function seedEventData(

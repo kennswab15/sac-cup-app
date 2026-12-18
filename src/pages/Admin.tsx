@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useEvent } from '@/context/EventContext';
 import { useUser } from '@/context/UserContext';
 import { FORMAT_LABELS, TEAM_CONFIG } from '@/lib/types';
 import type { Player, TeamId } from '@/lib/types';
-import { seedEventData, updatePlayerHandicap, updatePlayerPin } from '@/lib/firestore';
+import { seedEventData, updatePlayerHandicap, updatePlayerPin, subscribeToRegistrations } from '@/lib/firestore';
+import type { Registration } from '@/lib/firestore';
 import { DEMO_EVENT, DEMO_PLAYERS } from '@/data/demo';
-import { Settings, Users, Calendar, Printer, Database, Wifi, WifiOff, Check, Loader2, UserCircle, LogOut, Save, Lock, Eye, EyeOff } from 'lucide-react';
+import { Settings, Users, Calendar, Printer, Database, Wifi, WifiOff, Check, Loader2, UserCircle, LogOut, Save, Lock, Eye, EyeOff, ClipboardList, Mail, Phone, Shirt } from 'lucide-react';
 
 export default function Admin() {
   const { event, players, firebaseConnected } = useEvent();
@@ -165,6 +166,9 @@ export default function Admin() {
 
         {/* PIN Manager */}
         <PinManager players={players} firebaseConnected={firebaseConnected} />
+
+        {/* Registrations */}
+        <RegistrationViewer firebaseConnected={firebaseConnected} />
 
         {/* Actions */}
         <div className="space-y-2">
@@ -396,6 +400,68 @@ function PinManager({ players, firebaseConnected }: { players: Player[]; firebas
         {renderTeam('morning-woods', 'Morning Woods', 'text-usa')}
         {renderTeam('chip-endels', 'Chip-Endels', 'text-euro')}
       </div>
+    </div>
+  );
+}
+
+function RegistrationViewer({ firebaseConnected }: { firebaseConnected: boolean }) {
+  const [registrations, setRegistrations] = useState<Registration[]>([]);
+
+  useEffect(() => {
+    if (!firebaseConnected) return;
+    return subscribeToRegistrations('sac-2027', setRegistrations);
+  }, [firebaseConnected]);
+
+  return (
+    <div className="bg-white rounded-xl p-4 shadow-sm">
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="font-display text-lg font-bold text-navy flex items-center gap-2">
+          <ClipboardList className="w-5 h-5 text-gold" /> Registrations
+        </h2>
+        <span className="text-[10px] bg-cream px-2 py-0.5 rounded-full font-semibold text-navy">
+          {registrations.length} signed up
+        </span>
+      </div>
+
+      {!firebaseConnected && (
+        <p className="text-[10px] text-sac-red mb-3">Connect Firebase to view registrations</p>
+      )}
+
+      {registrations.length === 0 ? (
+        <p className="text-sm text-sac-text-light text-center py-4">No registrations yet</p>
+      ) : (
+        <div className="space-y-3">
+          {registrations.map(reg => (
+            <div key={reg.id} className="border border-cream-dark rounded-lg p-3">
+              <p className="font-semibold text-sm text-navy mb-1.5">{reg.name}</p>
+              <div className="grid grid-cols-1 gap-1 text-xs text-sac-text-light">
+                <div className="flex items-center gap-1.5">
+                  <Mail className="w-3 h-3" />
+                  <span>{reg.email}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Phone className="w-3 h-3" />
+                  <span>{reg.phone}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Shirt className="w-3 h-3" />
+                  <span>Polo: {reg.shirtSize}</span>
+                </div>
+              </div>
+              <p className="text-[9px] text-sac-text-light/60 mt-1.5">
+                {new Date(reg.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Link
+        to="/signup"
+        className="block mt-3 text-center text-xs text-gold hover:text-gold-light font-semibold transition-colors"
+      >
+        Share sign-up link →
+      </Link>
     </div>
   );
 }
